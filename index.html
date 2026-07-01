@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>みらくるとまとのトマト郵便局</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  background: #fff7e8;
+  color: #4b2e1f;
+}
+
+.app {
+  width: min(94vw, 1100px);
+  margin: 0 auto;
+  min-height: 100vh;
+  background: linear-gradient(#fffaf0, #ffe7c2);
+  padding: 28px;
+  box-sizing: border-box;
+}
+
+.card {
+  background: #fffdf7;
+  border: 2px solid #e7b56d;
+  border-radius: 28px;
+  padding: 26px;
+  box-shadow: 0 8px 22px rgba(120,70,20,.15);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.full {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+h1,h2,h3 {
+  text-align: center;
+}
+
+p {
+  line-height: 1.9;
+}
+
+button {
+  width: 100%;
+  margin: 10px 0;
+  padding: 14px;
+  border: none;
+  border-radius: 18px;
+  font-size: 16px;
+  font-weight: bold;
+  color: white;
+  background: #e85b3a;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: .9;
+}
+
+.small {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.recipe-list button {
+  background: #d88732;
+}
+
+.back {
+  background: #8cb369;
+}
+
+.image-box {
+  width: 100%;
+  min-height: 220px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #ffd9b3, #fff4dc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a45b28;
+  font-weight: bold;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 20px;
+  display: block;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 22px;
+  font-weight: bold;
+}
+
+/* スマホ対応 */
+@media (max-width: 700px) {
+  .app {
+    width: 100%;
+    padding: 18px;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+
+  button {
+    font-size: 15px;
+  }
+
+  .image-box {
+    min-height: 160px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <div id="screen"></div>
+</div>
+
+<script>
+const routes = {
+  genki: {
+    name: "元気郵便",
+    icon: "❤️",
+    color: "#e85b3a",
+    character: "リコピンくん",
+    letter: "今日は元気の種を届けにきたよ！笑顔と元気をチャージしよう。",
+    support: "笑顔の種は届いたかな？今日も楽しいことを見つけてみようね。",
+    recipes: [
+      "トマトのごちそうパスタ",
+      "トマトとモッツァレラのバジルパスタ",
+      "ごろごろ野菜がたっぷりのオムレツ"
+    ]
+  },
+  hokkori: {
+    name: "ほっこり郵便",
+    icon: "💛",
+    color: "#e0a526",
+    character: "ビタミンCちゃん",
+    letter: "今日はほっこりの種を届けにきたの。ゆっくりで大丈夫だよ。",
+    support: "ほっこりした気持ちは見つかったかな？自分にやさしい時間を大切にしてね。",
+    recipes: [
+      "トマトのやさしいリゾット",
+      "ごろごろ野菜のトマトスープ",
+      "トマトと野菜のミネストローネ"
+    ]
+  },
+  power: {
+    name: "パワー郵便",
+    icon: "💜",
+    color: "#8e5bc8",
+    character: "リンくん",
+    letter: "今日はパワーの種を届けにきたよ！できることから始めてみよう。",
+    support: "やる気の種は届いたかな？小さな一歩も立派なチャレンジだよ。",
+    recipes: [
+      "元気いっぱいのトマト煮込みバーグ",
+      "トマトたっぷりのトマトチキン煮込み",
+      "なすとプチトマトの甘辛炒め"
+    ]
+  },
+  sukkiri: {
+    name: "スッキリ郵便",
+    icon: "💚",
+    color: "#48a868",
+    character: "ファイバーKくん",
+    letter: "今日は整える種を届けにきたよ。少しずつ整えていこうね。",
+    support: "体も心もスッキリできたかな？自分のペースを大切にしてね。",
+    recipes: [
+      "トマトとモッツァレラのカプレーゼ",
+      "トマトとひよこ豆のやさしいサラダ",
+      "トマトとモッツァレラのハッピーサラダ"
+    ]
+  },
+  forward: {
+    name: "前向き郵便",
+    icon: "💙",
+    color: "#4f8fd8",
+    character: "カルシウムCaくん",
+    letter: "今日は前向きの種を届けにきたよ。安心して一歩進んでみよう。",
+    support: "元気が湧いてきたかな？私にも出来ることあるかな、そんな気持ちを大切にしてね。",
+    recipes: [
+      "トマトとお野菜たっぷりのラタトゥイユ",
+      "トマトとひよこ豆のごろごろスープ",
+      "彩り野菜のトマトミネストローネ"
+    ]
+  }
+};
+
+let currentRoute = null;
+
+function renderHome() {
+  document.getElementById("screen").innerHTML = `
+    <div class="card full">
+      <h1>📮みらくるとまとの<br>トマト郵便局</h1>
+      <div class="image-box">ここに入口画像を入れる</div>
+      <p class="small">今日もお手紙が届いています。</p>
+      <p class="small">封筒をひらいて、今日の気分を選んでね。</p>
+      <button onclick="renderMood()">💌封筒をひらく</button>
+    </div>
+  `;
+}
+
+function renderMood() {
+  let buttons = "";
+  Object.keys(routes).forEach(key => {
+    const r = routes[key];
+    buttons += `<button style="background:${r.color}" onclick="renderLetter('${key}')">${r.icon} ${r.name}</button>`;
+  });
+
+  document.getElementById("screen").innerHTML = `
+    <div class="card full">
+      <h2>今日の気分を選んでね</h2>
+      ${buttons}
+      <button class="back" onclick="renderHome()">トップへ戻る</button>
+    </div>
+  `;
+}
+
+function renderLetter(key) {
+  currentRoute = routes[key];
+
+  document.getElementById("screen").innerHTML = `
+    <div class="layout">
+      <div class="card">
+        <h2>${currentRoute.icon} ${currentRoute.name}</h2>
+        <div class="image-box">ここに成分くん画像を入れる</div>
+      </div>
+
+      <div class="card">
+        <h3>${currentRoute.character}からのお手紙</h3>
+        <p class="small">${currentRoute.letter}</p>
+        <button style="background:${currentRoute.color}" onclick="renderRecipes()">おすすめレシピを受け取る</button>
+        <button class="back" onclick="renderMood()">気分を選びなおす</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderRecipes() {
+  let list = "";
+  currentRoute.recipes.forEach((recipe, index) => {
+    list += `<button onclick="renderRecipeDetail(${index})">${recipe}</button>`;
+  });
+
+  document.getElementById("screen").innerHTML = `
+    <div class="layout">
+      <div class="card">
+        <h2>おすすめレシピ</h2>
+        <div class="image-box">ここにレシピ一覧画像を入れる</div>
+        <p class="small">${currentRoute.character}が、今の気分に合わせてレシピを届けるよ。</p>
+      </div>
+
+      <div class="card recipe-list">
+        ${list}
+        <button class="back" onclick="renderLetter(getCurrentKey())">お手紙へ戻る</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderRecipeDetail(index) {
+  const recipe = currentRoute.recipes[index];
+
+  document.getElementById("screen").innerHTML = `
+    <div class="layout">
+      <div class="card">
+        <h2>${recipe}</h2>
+        <div class="image-box">ここに料理画像を入れる</div>
+        <p class="small">画像を入れると、料理の雰囲気が伝わりやすくなります。</p>
+      </div>
+
+      <div class="card">
+        <h3>材料（2人分）</h3>
+        <p class="small">
+          ※ここにレシピごとの材料を入れる。<br>
+          例：トマト、玉ねぎ、ベーコン、オリーブオイルなど
+        </p>
+
+        <h3>作り方</h3>
+        <p class="small">
+          ① 材料を食べやすい大きさに切る。<br>
+          ② フライパンや鍋で具材を炒める。<br>
+          ③ トマトを加えて全体をなじませる。<br>
+          ④ 味を整える。<br>
+          ⑤ 器に盛り付けて完成。
+        </p>
+
+        <h3>ワンポイント</h3>
+        <p class="small">
+          彩りを意識すると、見た目も楽しくなるよ。
+        </p>
+
+        <button style="background:${currentRoute.color}" onclick="renderSupport()">応援メッセージを読む</button>
+        <button class="back" onclick="renderRecipes()">レシピ一覧へ戻る</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderSupport() {
+  document.getElementById("screen").innerHTML = `
+    <div class="card full">
+      <h2>${currentRoute.icon} 応援メッセージ</h2>
+      <div class="image-box">ここに応援画像を入れる</div>
+      <p class="small">${currentRoute.support}</p>
+
+      <div class="footer">
+        📮トマト郵便局は、<br>
+        いつでもあなたを待っているよ🍅✨
+      </div>
+
+      <button style="background:${currentRoute.color}" onclick="renderMood()">またお手紙を受け取る</button>
+      <button class="back" onclick="renderHome()">トップへ戻る</button>
+    </div>
+  `;
+}
+
+function getCurrentKey() {
+  return Object.keys(routes).find(key => routes[key] === currentRoute);
+}
+
+renderHome();
+</script>
+</body>
+</html>
